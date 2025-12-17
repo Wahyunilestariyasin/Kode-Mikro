@@ -1,0 +1,49 @@
+#include <DHT.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <Servo.h>
+
+// ----- KONFIGURASI -----
+#define DHTPIN 7
+#define DHTTYPE DHT11
+#define BATAS_SUHU 30   // suhu panas (°C)
+
+// ----- OBJEK -----
+DHT dht(DHTPIN, DHTTYPE);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+Servo servo;
+
+// ----- SETUP -----
+void setup() {
+  dht.begin();
+  servo.attach(9);
+
+  lcd.init();
+  lcd.backlight();
+
+  servo.write(0); // posisi OFF
+}
+
+// ----- LOOP -----
+void loop() {
+  float suhu = dht.readTemperature();
+
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Suhu: ");
+  lcd.print(suhu);
+  lcd.print(" C");
+
+  if (suhu >= BATAS_SUHU) {
+    lcd.setCursor(0, 1);
+    lcd.print("Status: PANAS");
+    servo.write(90);  // Servo ON
+  } else {
+    lcd.setCursor(0, 1);
+    lcd.print("Status: NORMAL");
+    servo.write(0);   // Servo OFF
+  }
+
+  delay(2000);
+}
+
